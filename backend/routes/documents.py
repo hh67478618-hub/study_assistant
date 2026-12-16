@@ -14,14 +14,28 @@ from flask import Blueprint, current_app, jsonify, request
 
 from db import get_db
 from parsers import extract_text, ext_to_type
-from retrieval import index_document
+from retrieval import index_chunks, save_embeddings
 
 documents_bp = Blueprint('documents', __name__, url_prefix='/api/documents')
 
 
-def _parse_worker(db_path, document_id, filepath, file_type):
-    """后台线程：提取全文、写回数据库、分块入库，不占用请求。"""
+def _embed_worker(db_path, document_id, chunks):
+    """后台算 embedding 写回（失败不影响关键词检索）。"""
+    if not chunks:
+        return
     conn = sqlite3.connect(db_path)
+    try:
+        save_embeddings(conn, document_id, chunks)
+    except Exception:
+        pass
+    finally:
+        conn.close()
+
+
+def _parse_worker(db_path, document_id, filepath, file_type):
+    """后台线程：提取全文 + 分块入库（秒级完成即标记 success），embedding 异步补。"""
+    conn = sqlite3.connect(db_path)
+    chunks = []
     try:
         conn.execute(
             "UPDATE documents SET parse_status='parsing' WHERE id=?", (document_id,))
@@ -31,14 +45,18 @@ def _parse_worker(db_path, document_id, filepath, file_type):
             "UPDATE documents SET content=?, parse_status='success' WHERE id=?",
             (text, document_id))
         conn.commit()
-        # 分块入库（供检索召回）
-        index_document(conn, document_id, text)
+        # 分块入库（embedding 留空，秒级完成，关键词检索立即可用）
+        chunks = index_chunks(conn, document_id, text)
     except Exception:
         conn.execute(
             "UPDATE documents SET parse_status='failed' WHERE id=?", (document_id,))
         conn.commit()
     finally:
         conn.close()
+
+    # embedding 异步补（不阻塞「完成」状态，算完向量检索自动增强）
+    threading.Thread(
+        target=_embed_worker, args=(db_path, document_id, chunks), daemon=True).start()
 
 
 @documents_bp.route('/upload', methods=['POST'])

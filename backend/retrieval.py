@@ -66,19 +66,41 @@ def _embed_chunks(chunks):
         return []
 
 
-def index_document(conn, document_id, text):
-    """解析后分块写入 document_chunks（先删旧块再写，保证重解析幂等），并算 embedding。"""
+def index_chunks(conn, document_id, text):
+    """分块写入 document_chunks（embedding 先留空），返回块列表。
+
+    解析后立即调用，秒级完成，让关键词检索马上可用；向量化由 save_embeddings 异步补。
+    """
     conn.execute('DELETE FROM document_chunks WHERE document_id=?', (document_id,))
     chunks = chunk_text(text)
+    for i, chunk in enumerate(chunks):
+        conn.execute(
+            'INSERT INTO document_chunks (document_id, chunk_index, content, location, embedding) '
+            'VALUES (?, ?, ?, ?, NULL)',
+            (document_id, i, chunk, '第 %d 段' % (i + 1)),
+        )
+    conn.commit()
+    return chunks
+
+
+def save_embeddings(conn, document_id, chunks):
+    """批量算 embedding 并写回 document_chunks（失败则跳过，关键词检索兜底）。"""
     vectors = _embed_chunks(chunks)
+    if not vectors:
+        return
     for i, chunk in enumerate(chunks):
         emb = vectors[i].tobytes() if i < len(vectors) else None
         conn.execute(
-            'INSERT INTO document_chunks (document_id, chunk_index, content, location, embedding) '
-            'VALUES (?, ?, ?, ?, ?)',
-            (document_id, i, chunk, '第 %d 段' % (i + 1), emb),
+            'UPDATE document_chunks SET embedding=? WHERE document_id=? AND chunk_index=?',
+            (emb, document_id, i),
         )
     conn.commit()
+
+
+def index_document(conn, document_id, text):
+    """分块 + 同步算 embedding（供测试/小文档使用），幂等。"""
+    chunks = index_chunks(conn, document_id, text)
+    save_embeddings(conn, document_id, chunks)
 
 
 def extract_keywords(query):
