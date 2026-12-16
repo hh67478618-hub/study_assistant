@@ -1,0 +1,6 @@
+.env
+study_assistant.db
+__pycache__/
+uploads/
+*.pyc
+venv/

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习助手</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar__brand">学习助手</div>
+    <nav class="navbar__tabs" aria-label="主导航">
+      <a class="tab" href="#learn" data-route="learn">学习</a>
+      <a class="tab" href="#library" data-route="library">资料库</a>
+      <a class="tab" href="#quiz" data-route="quiz">测评</a>
+      <a class="tab" href="#progress" data-route="progress">进度</a>
+      <a class="tab" href="#report" data-route="report">报告</a>
+    </nav>
+    <div class="navbar__status">
+      <span id="statusDot" class="status-dot is-offline" title="后台连接状态" role="status" aria-label="后台连接状态：未连接"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- 学习：聊资料 -->
+    <section class="page" data-page="learn" hidden>
+      <h1 class="page__title">学习</h1>
+      <div class="chat">
+        <aside class="chat__history">
+          <div class="chat__history-head">历史对话</div>
+          <ul id="historyList" class="chat__history-list"></ul>
+        </aside>
+        <div class="chat__main">
+          <div class="chat__toolbar">
+            <div class="chat__scope">
+              <label for="chatScope">提问范围</label>
+              <select id="chatScope" class="select"><option value="">普通对话（不引用资料）</option></select>
+            </div>
+            <button id="newChatBtn" class="btn" type="button">新对话</button>
+            <button id="dailyBtn" class="btn daily-btn" type="button" title="查看今日复习与连续学习">
+              🔥 <span id="streakDays">0</span> 天 · 待复习 <span id="dailyDue">0</span> 题
+            </button>
+          </div>
+          <div id="chatMessages" class="chat__messages" aria-live="polite"></div>
+          <form id="chatForm" class="chat__composer">
+            <textarea id="chatInput" class="input chat__input" rows="1" placeholder="输入问题，回车发送，Shift+回车换行…" required></textarea>
+            <button id="stopBtn" class="btn btn--danger" type="button" hidden>停止</button>
+            <button id="sendBtn" class="btn btn--primary" type="submit">发送</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 资料库：传资料 -->
+    <section class="page" data-page="library" hidden>
+      <h1 class="page__title">资料库</h1>
+      <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="拖拽文件到此处或点击上传">
+        <svg class="upload-zone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 16V4" stroke-linecap="round"/>
+          <path d="M6 10l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 20h16" stroke-linecap="round"/>
+        </svg>
+        <p class="upload-zone__hint">拖拽文件到此处，或点击上传</p>
+        <p class="upload-zone__sub">支持 PDF / PPT / Word / Markdown / TXT</p>
+        <input id="fileInput" class="file-input" type="file" accept=".pdf,.pptx,.docx,.md,.markdown,.txt" multiple>
+        <label class="btn btn--primary" for="fileInput">选择文件</label>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="documentTable">
+          <thead><tr><th>文件名</th><th>类型</th><th>大小</th><th>状态</th><th>上传时间</th><th class="th-actions">操作</th></tr></thead>
+          <tbody id="documentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 测评：做测评 -->
+    <section class="page" data-page="quiz" hidden>
+      <h1 class="page__title">测评</h1>
+
+      <!-- 第一步：开始前 -->
+      <form id="quizSetup" class="card quiz-setup">
+        <h2 class="card__title">开始测试</h2>
+        <div class="form-row">
+          <label for="quizScope">选择资料</label>
+          <select id="quizScope" class="select"><option value="">全部资料</option></select>
+        </div>
+        <div class="form-row">
+          <label>题目数量</label>
+          <div class="quiz-count-options" id="quizCountOptions">
+            <button type="button" class="count-chip is-active" data-count="5">5 道</button>
+            <button type="button" class="count-chip" data-count="8">8 道</button>
+            <button type="button" class="count-chip" data-count="10">10 道</button>
+            <button type="button" class="count-chip" data-count="15">15 道</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>题型</label>
+          <div class="quiz-type-options" id="quizTypeOptions">
+            <label class="type-check"><input type="checkbox" value="choice" checked> 选择</label>
+            <label class="type-check"><input type="checkbox" value="judgment" checked> 判断</label>
+            <label class="type-check"><input type="checkbox" value="short_answer" checked> 简答</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="quizDifficulty">难度</label>
+          <select id="quizDifficulty" class="select">
+            <option value="mixed" selected>混合</option>
+            <option value="easy">简单</option>
+            <option value="medium">中等</option>
+            <option value="hard">较难</option>
+          </select>
+        </div>
+        <button id="startQuizBtn" class="btn btn--primary" type="submit">开始测试</button>
+      </form>
+
+      <!-- 第二步：答题中 -->
+      <div id="quizTaking" class="quiz-taking" hidden>
+        <div class="quiz-taking__bar">
+          <span id="quizProgressText">第 1 / 5 题</span>
+          <span id="quizTimer">用时 00:00</span>
+        </div>
+        <div id="quizQuestions" class="quiz-questions"></div>
+        <div class="quiz-taking__actions">
+          <button id="abandonQuizBtn" class="btn btn--danger" type="button">放弃</button>
+          <button id="submitQuizBtn" class="btn btn--primary" type="button">提交</button>
+        </div>
+      </div>
+
+      <!-- 第三步：看结果 -->
+      <div id="quizResult" class="quiz-result" hidden>
+        <div class="quiz-result__summary">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" width="160" height="160" viewBox="0 0 160 160">
+              <circle class="score-ring__bg" cx="80" cy="80" r="70"></circle>
+              <circle id="scoreRingFg" class="score-ring__fg" cx="80" cy="80" r="70"></circle>
+            </svg>
+            <div class="score-ring__text" id="scoreText">0</div>
+          </div>
+          <div class="quiz-result__stats">
+            <div>答对 <b id="statCorrect">0</b> 道</div>
+            <div>答错 <b id="statWrong">0</b> 道</div>
+            <div>用时 <b id="statDuration">00:00</b></div>
+          </div>
+        </div>
+        <div class="quiz-result__review" id="quizReview"></div>
+        <div class="quiz-history">
+          <h2 class="card__title">历史测评</h2>
+          <div id="quizHistoryList" class="quiz-history__list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 进度：看进度 -->
+    <section class="page" data-page="progress" hidden>
+      <h1 class="page__title">进度</h1>
+      <div class="stats" id="progressStats">
+        <div class="stat-card"><span class="stat-card__label">资料总数</span><span class="stat-card__value" id="statDocs">—</span></div>
+        <div class="stat-card"><span class="stat-card__label">掌握知识点</span><span class="stat-card__value" id="statMastered">—</span></div>
+        <div class="stat-card"><span class="stat-card__label">学习次数</span><span class="stat-card__value" id="statQuizzes">—</span></div>
+        <div class="stat-card"><span class="stat-card__label">平均分</span><span class="stat-card__value" id="statAvg">—</span></div>
+        <div class="stat-card"><span class="stat-card__label">薄弱点</span><span class="stat-card__value" id="statWeak">—</span></div>
+      </div>
+
+      <div class="progress-mid">
+        <div class="card radar-card">
+          <h2 class="card__title">知识点掌握雷达</h2>
+          <svg id="radarChart" class="radar-chart" viewBox="0 0 300 300"></svg>
+        </div>
+        <div class="card">
+          <h2 class="card__title">知识点掌握情况</h2>
+          <div id="knowledgeList" class="knowledge-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">资料详情与笔记</h2>
+        <div id="documentNotes" class="document-notes"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">薄弱知识点</h2>
+        <div id="weakList" class="weak-list"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">今日复习（错题本）</h2>
+        <p class="card__hint">答错的题会按遗忘曲线安排复习，连续答对 3 次即可攻克。</p>
+        <div id="reviewList" class="weak-list"></div>
+      </div>
+    </section>
+
+    <!-- 报告：出周报 -->
+    <section class="page" data-page="report" hidden>
+      <h1 class="page__title">报告</h1>
+      <form id="reportForm" class="card report-form">
+        <h2 class="card__title">生成学习周报</h2>
+        <div class="form-row">
+          <button id="thisWeekBtn" class="btn" type="button">本周</button>
+          <label for="weekStart">从</label><input id="weekStart" class="input" type="date">
+          <label for="weekEnd">到</label><input id="weekEnd" class="input" type="date">
+        </div>
+        <button id="genReportBtn" class="btn btn--primary" type="submit">生成周报</button>
+      </form>
+
+      <div id="reportResult" class="report-result" hidden>
+        <div class="report-toolbar">
+          <button id="downloadReportBtn" class="btn btn--primary" type="button">下载</button>
+        </div>
+        <div id="reportCharts" class="report-charts"></div>
+        <article id="reportContent" class="report-content"></article>
+      </div>
+
+      <div class="card">
+        <h2 class="card__title">历史报告</h2>
+        <div id="reportHistoryList" class="report-history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

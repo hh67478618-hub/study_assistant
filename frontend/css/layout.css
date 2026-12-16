@@ -1,0 +1,87 @@
+/* 布局 */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 60px;
+  padding: 0 32px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.navbar__brand {
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.navbar__tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.navbar__status {
+  display: flex;
+  align-items: center;
+}
+
+.main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.page__title {
+  color: var(--gold);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* 学习页：左侧历史 20% + 右侧聊天区 */
+.chat {
+  display: grid;
+  grid-template-columns: 20% 1fr;
+  gap: var(--gap);
+  min-height: 70vh;
+  align-items: stretch;
+}
+
+/* 测评页：出题区与题目区上下分布 */
+.quiz-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* 进度页：统计卡片网格 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--gap);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.form-row__inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
