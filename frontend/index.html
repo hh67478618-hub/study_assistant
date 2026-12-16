@@ -20,6 +20,7 @@
       <a class="tab" href="#report" data-route="report">报告</a>
     </nav>
     <div class="navbar__status">
+      <button id="settingsBtn" class="btn btn--sm" type="button">设置</button>
       <span id="statusDot" class="status-dot is-offline" title="后台连接状态" role="status" aria-label="后台连接状态：未连接"></span>
     </div>
   </header>
@@ -219,6 +220,31 @@
       </div>
     </section>
   </main>
+
+  <!-- 设置弹窗 -->
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal__overlay"></div>
+    <div class="modal__box">
+      <h2 class="modal__title">大模型设置</h2>
+      <p class="modal__hint">填写你的大模型 API 配置，保存后立即生效（保存在本地，不会上传到任何地方）。</p>
+      <div class="form-col">
+        <label for="setBaseUrl">API 地址（OpenAI 兼容）</label>
+        <input id="setBaseUrl" class="input" placeholder="https://api.deepseek.com/v1">
+      </div>
+      <div class="form-col">
+        <label for="setApiKey">API Key</label>
+        <input id="setApiKey" class="input" type="password" placeholder="sk-...（已配置则留空不修改）">
+      </div>
+      <div class="form-col">
+        <label for="setModel">模型名</label>
+        <input id="setModel" class="input" placeholder="deepseek-flash">
+      </div>
+      <div class="modal__actions">
+        <button id="cancelSettingsBtn" class="btn" type="button">取消</button>
+        <button id="saveSettingsBtn" class="btn btn--primary" type="button">保存</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>

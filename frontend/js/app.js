@@ -34,3 +34,48 @@ renderRoute();
 setBackendStatus(false);
 refreshBackendStatus();
 setInterval(refreshBackendStatus, 5000);
+
+/* ---------- 设置弹窗 ---------- */
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsModal = document.getElementById('settingsModal');
+const setBaseUrl = document.getElementById('setBaseUrl');
+const setApiKey = document.getElementById('setApiKey');
+const setModel = document.getElementById('setModel');
+
+function openSettings() {
+  settingsModal.hidden = false;
+  api.getSettings().then((s) => {
+    setBaseUrl.value = (s && s.baseUrl) || '';
+    setModel.value = (s && s.model) || '';
+    setApiKey.value = '';
+    setApiKey.placeholder = (s && s.configured)
+      ? '已配置 ' + (s.apiKeyMasked || '') + '，留空则不修改'
+      : 'sk-...';
+  }).catch(() => { /* 后端未连接，弹窗仍可打开但无法加载 */ });
+}
+
+function closeSettings() {
+  settingsModal.hidden = true;
+}
+
+settingsBtn.addEventListener('click', openSettings);
+document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettings);
+settingsModal.querySelector('.modal__overlay').addEventListener('click', closeSettings);
+
+document.getElementById('saveSettingsBtn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  try {
+    await api.saveSettings({
+      baseUrl: setBaseUrl.value.trim(),
+      apiKey: setApiKey.value.trim(),
+      model: setModel.value.trim(),
+    });
+    closeSettings();
+    alert('配置已保存并立即生效');
+  } catch (err) {
+    alert('保存失败：' + (err.message || '请检查输入'));
+  } finally {
+    btn.disabled = false;
+  }
+});

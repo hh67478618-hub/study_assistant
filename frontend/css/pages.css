@@ -702,3 +702,18 @@
 .report-history-item__view { color: var(--gold); font-size: 13px; }
 
 .report-history-list__empty { color: var(--text-muted); }
+
+/* ---------- 设置弹窗 ---------- */
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.modal[hidden] { display: none; }
+.modal__overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.modal__box {
+  position: relative; background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; width: 90%; max-width: 420px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.modal__title { font-size: 18px; margin: 0; }
+.modal__hint { color: var(--text-muted); font-size: 13px; margin: 0; }
+.form-col { display: flex; flex-direction: column; gap: 6px; }
+.form-col label { font-size: 13px; color: var(--text-muted); }
+.modal__actions { display: flex; justify-content: flex-end; gap: 12px; }

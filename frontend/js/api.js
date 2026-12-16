@@ -79,6 +79,10 @@ const api = {
   // 每日一练
   getDaily: () => request('GET', '/daily'),
 
+  // 设置（大模型配置）
+  getSettings: () => request('GET', '/settings'),
+  saveSettings: (cfg) => request('PUT', '/settings', { body: cfg }),
+
   // 周报
   generateWeeklyReport: (weekStart, weekEnd) =>
     request('POST', '/reports/weekly/generate', {

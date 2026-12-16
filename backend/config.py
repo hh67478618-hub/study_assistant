@@ -21,6 +21,35 @@ def _load_env(path):
 _load_env(os.path.join(BASE_DIR, '.env'))
 
 
+def save_env(updates):
+    """更新 .env 的键值对（保留注释和其他行），返回 .env 路径。"""
+    path = os.path.join(BASE_DIR, '.env')
+    lines = []
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            lines = f.readlines()
+
+    updated = set()
+    new_lines = []
+    for line in lines:
+        s = line.strip()
+        if s and not s.startswith('#') and '=' in s:
+            k = s.split('=', 1)[0].strip()
+            if k in updates:
+                new_lines.append('%s=%s\n' % (k, updates[k]))
+                updated.add(k)
+                continue
+        new_lines.append(line)
+
+    for k, v in updates.items():
+        if k not in updated:
+            new_lines.append('%s=%s\n' % (k, v))
+
+    with open(path, 'w', encoding='utf-8') as f:
+        f.writelines(new_lines)
+    return path
+
+
 class Config:
     BASE_DIR = BASE_DIR
     DATABASE = os.path.join(BASE_DIR, 'study_assistant.db')

@@ -31,6 +31,7 @@ def create_app():
     from routes.reports import reports_bp
     from routes.review import review_bp
     from routes.daily import daily_bp
+    from routes.settings import settings_bp
 
     app.register_blueprint(documents_bp)
     app.register_blueprint(chat_bp)
@@ -39,6 +40,7 @@ def create_app():
     app.register_blueprint(reports_bp)
     app.register_blueprint(review_bp)
     app.register_blueprint(daily_bp)
+    app.register_blueprint(settings_bp)
 
     @app.route('/')
     def index():
