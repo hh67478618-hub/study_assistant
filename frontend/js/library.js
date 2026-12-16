@@ -48,6 +48,7 @@
     try {
       await api.uploadDocument(fd);
       toast(`「${file.name}」上传成功`, 'success');
+      document.dispatchEvent(new CustomEvent('documents-changed'));
     } catch (err) {
       toast(`「${file.name}」上传失败`, 'error');
       console.error(err);
@@ -146,6 +147,7 @@
     try {
       await api.deleteDocument(doc.id);
       toast('删除成功', 'success');
+      document.dispatchEvent(new CustomEvent('documents-changed'));
     } catch (err) {
       toast('删除失败', 'error');
       console.error(err);

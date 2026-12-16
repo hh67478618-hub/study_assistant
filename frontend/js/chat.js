@@ -291,11 +291,15 @@
     if (currentController) currentController.abort();
   });
 
-  /* ---------- 加载下拉框选项（后端未接，先置空） ---------- */
+  /* ---------- 加载下拉框选项 ---------- */
   async function loadScopeOptions() {
     try {
       const data = await api.listDocuments();
       const docs = (data && data.list) || [];
+      // 清空旧的资料选项（保留第一个「普通对话」默认项）
+      while (chatScope.options.length > 1) {
+        chatScope.remove(1);
+      }
       docs.forEach((doc) => {
         const opt = document.createElement('option');
         opt.value = doc.id;
@@ -306,6 +310,8 @@
       // 后端未连接：仅保留「普通对话」默认项
     }
   }
+
+  document.addEventListener('documents-changed', loadScopeOptions);
 
   function scrollToBottom() {
     messagesEl.scrollTop = messagesEl.scrollHeight;

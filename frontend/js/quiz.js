@@ -377,6 +377,10 @@
     try {
       const data = await api.listDocuments();
       const docs = (data && data.list) || [];
+      // 清空旧的资料选项（保留第一个「全部资料」默认项）
+      while (quizScope.options.length > 1) {
+        quizScope.remove(1);
+      }
       docs.forEach((doc) => {
         const opt = document.createElement('option');
         opt.value = doc.id;
@@ -385,6 +389,8 @@
       });
     } catch (_) { /* 后端未连接：仅保留「全部资料」 */ }
   }
+
+  document.addEventListener('documents-changed', loadScopeOptions);
 
   renderHistory();
   loadScopeOptions();
