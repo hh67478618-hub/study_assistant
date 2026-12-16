@@ -299,5 +299,17 @@
     return box;
   }
 
+  /* ---------- 统计卡片点击跳转 ---------- */
+  document.querySelectorAll('#progressStats .stat-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      if (card.dataset.route) {
+        location.hash = '#' + card.dataset.route;
+      } else if (card.dataset.scroll) {
+        const el = document.getElementById(card.dataset.scroll);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
   init();
 })();

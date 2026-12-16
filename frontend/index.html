@@ -158,11 +158,21 @@
     <section class="page" data-page="progress" hidden>
       <h1 class="page__title">进度</h1>
       <div class="stats" id="progressStats">
-        <div class="stat-card"><span class="stat-card__label">资料总数</span><span class="stat-card__value" id="statDocs">—</span></div>
-        <div class="stat-card"><span class="stat-card__label">掌握知识点</span><span class="stat-card__value" id="statMastered">—</span></div>
-        <div class="stat-card"><span class="stat-card__label">学习次数</span><span class="stat-card__value" id="statQuizzes">—</span></div>
-        <div class="stat-card"><span class="stat-card__label">平均分</span><span class="stat-card__value" id="statAvg">—</span></div>
-        <div class="stat-card"><span class="stat-card__label">薄弱点</span><span class="stat-card__value" id="statWeak">—</span></div>
+        <div class="stat-card" data-route="library" title="前往资料库">
+          <span class="stat-card__label">资料总数</span><span class="stat-card__value" id="statDocs">—</span>
+        </div>
+        <div class="stat-card" data-scroll="knowledgeList" title="查看知识点掌握详情">
+          <span class="stat-card__label">掌握知识点</span><span class="stat-card__value" id="statMastered">—</span>
+        </div>
+        <div class="stat-card" data-route="quiz" title="前往测评">
+          <span class="stat-card__label">学习次数</span><span class="stat-card__value" id="statQuizzes">—</span>
+        </div>
+        <div class="stat-card" data-route="report" title="前往报告查看趋势">
+          <span class="stat-card__label">平均分</span><span class="stat-card__value" id="statAvg">—</span>
+        </div>
+        <div class="stat-card" data-scroll="weakList" title="查看薄弱知识点">
+          <span class="stat-card__label">薄弱点</span><span class="stat-card__value" id="statWeak">—</span>
+        </div>
       </div>
 
       <div class="progress-mid">

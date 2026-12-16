@@ -486,7 +486,14 @@
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color .15s, transform .15s;
 }
+.stat-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.stat-card:hover .stat-card__value { color: var(--gold); }
 
 .stat-card__label { color: var(--text-muted); font-size: 13px; }
 .stat-card__value { color: var(--gold); font-size: 26px; font-weight: 600; }
